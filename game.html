@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HTML Quiz with Admin Panel</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(17, 24, 39, 0.95);
+            --neon-blue: #00f2fe;
+            --neon-pink: #f35588;
+            --text-color: #e2e8f0;
+            --success: #059669;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(rgba(0, 242, 254, 0.1) 1px, transparent 0);
+            background-size: 24px 24px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.2), inset 0 0 15px rgba(0, 242, 254, 0.1);
+            border-radius: 16px;
+            padding: 35px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h1 {
+            font-size: 26px;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-blue);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        p {
+            color: #94a3b8;
+            margin-bottom: 25px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-bottom: 25px;
+            text-align: left;
+            color: #fff;
+            line-height: 1.5;
+        }
+
+        canvas {
+            background: #020617;
+            border: 2px dashed var(--neon-pink);
+            border-radius: 8px;
+            margin: 15px 0;
+            width: 100%;
+            max-width: 100%;
+            cursor: crosshair;
+        }
+
+        .arcade-header {
+            display: flex;
+            justify-content: space-between;
+            color: var(--neon-pink);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 16px;
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #fff;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 10px rgba(243, 85, 136, 0.5);
+        }
+
+        .btn {
+            background: linear-gradient(90deg, var(--neon-blue), #0072ff);
+            color: white;
+            border: 0;
+            padding: 16px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 25px var(--neon-blue);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--neon-pink);
+            border: 2px solid var(--neon-pink);
+            padding: 14px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(243, 85, 136, 0.1);
+            box-shadow: 0 0 15px var(--neon-pink);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: 0;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-edit {
+            background: var(--success);
+            color: white;
+            border: 0;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            color: var(--neon-blue);
+            margin-bottom: 10px;
+        }
+
+        .progress-bar-container {
+            background: #1e293b;
+            height: 6px;
+            border-radius: 10px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            background: var(--neon-blue);
+            height: 100%;
+            width: 0%;
+            box-shadow: 0 0 8px var(--neon-blue);
+        }
+
+        .choices-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .choice-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 16px;
+            text-align: left;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            color: #cbd5e1;
+        }
+
+        .choice-btn:hover:not([disabled]) {
+            border-color: var(--neon-blue);
+            background: rgba(0, 242, 254, 0.05);
+            color: #fff;
+        }
+
+        .choice-btn.correct {
+            background: rgba(5, 150, 105, 0.2) !important;
+            border-color: #10b981 !important;
+            color: #10b981 !important;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .choice-btn.wrong {
+            background: rgba(220, 38, 38, 0.2) !important;
+            border-color: #ef4444 !important;
+            color: #ef4444 !important;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+        }
+
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #111827;
+            border-radius: 8px;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        .score-table th, .score-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .score-table th {
+            background: #1f2937;
+            color: var(--neon-blue);
+        }
+
+        .db-status {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 15px;
+        }
+        .admin-scroll-area {
+            max-height: 250px;
+            overflow-y: auto;
+            text-align: left;
+            margin-top: 20px;
+            border: 2px solid var(--neon-pink);
+            padding: 10px;
+            background: #0a0f1d;
+            border-radius: 8px;
+        }
+
+        .admin-q-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 8px;
+            border-bottom: 1px solid #1e293b;
+            color: #ffffff !important; 
+        }
+
+        .admin-q-item:last-child {
+            border-bottom: none;
+        }
+
+        .admin-form-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        .admin-form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: var(--neon-blue);
+            font-weight: bold;
+        }
+
+        .choices-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div id="start-screen" class="card">
+            <h1>🌐 HTML QUIZ</h1>
+            <p>Test your HTML skills with 10 randomized questions, and unlock a secret arcade mini-game at the end!</p>
+            <input type="text" id="username" placeholder="Enter your name..." required>
+            <button id="start-btn" class="btn">Start Quiz 🚀</button>
+            <div style="display: flex; gap: 10px;">
+                <button id="view-highscores-btn" class="btn-secondary" style="flex: 1;">Rank Table 🏆</button>
+                <button id="open-admin-btn" class="btn-secondary" style="flex: 1; border-color: var(--neon-blue); color: var(--neon-blue);">Admin Panel 🛠</button>
+            </div>
+            <div id="db-counter" class="db-status">Loading Database Info...</div>
+        </div>
+
+        <div id="game-screen" class="card hidden">
+            <div class="quiz-header">
+                <span id="progress">Question: 1 / 10</span>
+                <span id="quiz-timer" style="color:var(--neon-pink);">Time Left: 10s</span>
+                <span id="score-count">Score: 0</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+
+            <h2 id="question-text">Loading Quiz data...</h2>
+
+            <div id="choices-container" class="choices-grid"></div>
+            <button id="next-btn" class="btn hidden">Next Question ➡️</button>
+        </div>
+
+        <div id="arcade-screen" class="card hidden">
+            <h1>🕹 HTML TAG CATCHER</h1>
+            <p>Move your mouse or drag on screen left/right to catch valid HTML tags <b>(&lt;div&gt;, &lt;p&gt;, &lt;h1&gt;)</b>.</p>
+            <div class="arcade-header">
+                <span id="arcade-score">Level Score: 0</span>
+                <span id="arcade-timer">Time: 20s</span>
+            </div>
+            <canvas id="gameCanvas" width="400" height="300"></canvas>
+            <button id="start-arcade-btn" class="btn">Start Game 🎮</button>
+        </div>
+
+        <div id="end-screen" class="card hidden">
+            <h1>🎉 Operation Complete!</h1>
+            <p id="final-result">Your final score loaded here.</p>
+
+            <h3>🏆 Rankings</h3>
+            <table class="score-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Name</th>
+                        <th>Quiz</th>
+                        <th>Arcade</th>
+                    </tr>
+                </thead>
+                <tbody id="highscores-list"></tbody>
+            </table>
+
+            <button id="restart-btn" class="btn">Restart 🔄</button>
+            <button id="clear-scores-btn" class="btn-secondary">Clear database 🗑</button>
+        </div>
+
+        <div id="admin-screen" class="card hidden">
+            <h1>🛠 Quiz Admin Panel</h1>
+            
+            <input type="hidden" id="edit-index" value="-1">
+            
+            <div class="admin-form-group">
+                <label>Question Statement:</label>
+                <input type="text" id="admin-q-text" placeholder="e.g., What does HTML stand for?">
+            </div>
+
+            <div class="admin-form-group">
+                <label>Choices (Provide 2 or 4 choices):</label>
+                <div class="choices-inputs">
+                    <input type="text" id="admin-c1" placeholder="Choice 1">
+                    <input type="text" id="admin-c2" placeholder="Choice 2">
+                    <input type="text" id="admin-c3" placeholder="Choice 3 (Optional)">
+                    <input type="text" id="admin-c4" placeholder="Choice 4 (Optional)">
+                </div>
+            </div>
+
+            <div class="admin-form-group">
+                <label>Correct Answer Index (0-based indexing):</label>
+                <select id="admin-q-answer">
+                    <option value="0">Choice 1 (Index 0)</option>
+                    <option value="1">Choice 2 (Index 1)</option>
+                    <option value="2">Choice 3 (Index 2)</option>
+                    <option value="3">Choice 4 (Index 3)</option>
+                </select>
+            </div>
+
+            <button id="save-question-btn" class="btn">Save Question 💾</button>
+            <button id="reset-db-btn" class="btn-secondary">Reset to Defaults ⚙️</button>
+            
+            <h3 style="margin-top: 25px; text-align: left; color: var(--neon-blue);">Database Questions List</h3>
+            <div class="admin-scroll-area" id="admin-questions-list"></div>
+
+            <button id="back-to-start-btn" class="btn-secondary" style="margin-top: 15px; border-color: #64748b; color: #64748b;">Back To Main Menu 🏠</button>
+        </div>
+    </div>
+
+    <script>
+        const defaultQuestions = [
+            { q: "What does HTML stand for?", c: ["Hyperlinks and Text Markup Language", "Hyper Text Markup Language", "Home Tool Markup Language", "Hyper Tool Markup Language"], a: 1 },
+            { q: "Who is making the Web standards?", c: ["Google", "Microsoft", "The World Wide Web Consortium (W3C)", "Mozilla"], a: 2 },
+            { q: "Choose the correct HTML element for the largest heading:", c: ["<h6>", "<heading>", "<h1>", "<head>"], a: 2 },
+            { q: "What is the correct HTML element for inserting a line break?", c: ["<break>", "<br>", "<lb>", "<p>"], a: 1 },
+            { q: "What is the correct HTML for adding a background color?", c: ["<body bg='yellow'>", "<body style='background-color:yellow;'>", "<background>yellow</background>", "<body color='yellow'>"], a: 1 },
+            { q: "Choose the correct HTML element to define important text:", c: ["<important>", "<strong>", "<b>", "<i>"], a: 1 },
+            { q: "Choose the correct HTML element to define emphasized text:", c: ["<i>", "<italic>", "<em>", "<emphasize>"], a: 2 },
+            { q: "What is the correct HTML for creating a hyperlink?", c: ["<a href='http://w3c.com'>W3C</a>", "<a>http://w3c.com</a>", "<a url='http://w3c.com'>W3C</a>", "<a name='http://w3c.com'>W3C</a>"], a: 0 },
+            { q: "Which character is used to indicate an end tag?", c: ["<", "*", "^", ">"], a: 3 },
+            { q: "How can you open a link in a new tab/browser window?", c: ["target='new'", "target='_blank'", "target='_self'", "target='_parent'"], a: 1 },
+            { q: "Which of these elements are all <table> elements?", c: ["<table><tr><td>", "<table><head><body>", "<table><tr><tt>", "<thead><body><tr>"], a: 0 },
+            { q: "Inline elements are normally displayed without starting a new line.", c: ["True", "False"], a: 0 },
+            { q: "How can you make a numbered list?", c: ["<ul>", "<ol>", "<list>", "<dl>"], a: 1 },
+            { q: "How can you make a bulleted list?", c: ["<ol>", "<list>", "<ul>", "<dl>"], a: 2 },
+            { q: "What is the correct HTML for making a checkbox?", c: ["<input type='check'>", "<check>", "<checkbox>", "<input type='checkbox'>"], a: 3 },
+            { q: "What is the correct HTML for making a text input area?", c: ["<input type='textbox'>", "<input type='text'>", "<text>", "<textfield>"], a: 1 },
+            { q: "What is the correct HTML for making a drop-down list?", c: ["<input type='list'>", "<list>", "<select>", "<input type='dropdown'>"], a: 2 },
+            { q: "What is the correct HTML for making a text area (multi-line input)?", c: ["<textarea>", "<input type='textarea'>", "<textbox>", "<input type='text'>"], a: 0 },
+            { q: "What is the correct HTML for inserting an image?", c: ["<img href='img.gif'>", "<img alt='img'>img.gif</img>", "<img src='img.gif'>", "<image src='img.gif'>"], a: 2 },
+            { q: "What is the correct HTML for inserting a comment?", c: ["<!-- comment -->", "", "/* comment */", "# comment"], a: 1 },
+            { q: "Which HTML element defines the title of a document?", c: ["<meta>", "<head>", "<title>", "<header>"], a: 2 },
+            { q: "Which attribute specifies an alternate text for an image?", c: ["title", "src", "alt", "longdesc"], a: 2 },
+
+            { q: "Which doctype is correct for HTML5?", c: ["<!DOCTYPE HTML5>", "<!DOCTYPE html>", "<!DOCTYPE HTML PUBLIC>", ""], a: 1 },
+            { q: "Which HTML element displays a scalar measurement within a known range?", c: ["<range>", "<measure>", "<gauge>", "<meter>"], a: 3 },
+            { q: "Which HTML element is used to define a navigation-level block?", c: ["<navigation>", "<nav>", "<menu>", "<bar>"], a: 1 },
+            { q: "Which HTML element is used to specify a footer?", c: ["<bottom>", "<section>", "<footer>", "<foot>"], a: 2 },
+            { q: "In HTML, video elements are played using which tag?", c: ["<media>", "<video>", "<movie>", "<iframe>"], a: 1 },
+            { q: "In HTML, audio elements are played using which tag?", c: ["<audio>", "<sound>", "<music>", "<mp3>"], a: 0 },
+            { q: "Which attribute specifies that an input field must be filled out?", c: ["validate", "placeholder", "required", "disabled"], a: 2 },
+            { q: "Which input type defines a slider control?", c: ["type='slider'", "type='controls'", "type='range'", "type='search'"], a: 2 },
+            { q: "Which HTML element embeds an external web page?", c: ["<frame>", "<iframe>", "<embed>", "<window>"], a: 1 },
+            { q: "Which HTML element is used to define a structural header?", c: ["<heading>", "<head>", "<header>", "<top>"], a: 2 },
+            { q: "Which HTML element defines a self-contained article?", c: ["<section>", "<div>", "<article>", "<aside>"], a: 2 },
+            { q: "Which HTML element defines content aside from page content?", c: ["<sidebar>", "<aside>", "<section>", "<div>"], a: 1 },
+            { q: "What is the URL attribute for a hyperlink?", c: ["src", "link", "href", "rel"], a: 2 },
+            { q: "Which element groups block-level content?", c: ["<span>", "<div>", "<p>", "<section>"], a: 1 },
+            { q: "Which element groups inline-level content?", c: ["<div>", "<span>", "<a>", "<em>"], a: 1 },
+            { q: "Which tag creates a table row?", c: ["<td>", "<th>", "<tr>", "<row>"], a: 2 },
+            { q: "Which tag creates a standard table cell?", c: ["<td>", "<tr>", "<th>", "<cell>"], a: 0 },
+            { q: "Which HTML attribute defines inline styles?", c: ["class", "styles", "style", "font"], a: 2 },
+            { q: "An <img> element is an example of an empty element.", c: ["True", "False"], a: 0 },
+            { q: "Which attribute uniquely identifies an element?", c: ["class", "id", "name", "type"], a: 1 },
+            { q: "Which attribute applies a style to multiple elements?", c: ["id", "class", "group", "all"], a: 1 },
+            { q: "Which HTML element draws graphics via JavaScript?", c: ["<graphic>", "<canvas>", "<draw>", "<svg>"], a: 1 },
+            { q: "Which character entity is used for a non-breaking space?", c: ["&space;", "&nbsp;", "&blank;", "&amp;"], a: 1 },
+            { q: "What is the correct HTML element for subscript text?", c: ["<sub-script>", "<sup>", "<sub>", "<down>"], a: 2 },
+            { q: "What is the correct HTML element for superscript text?", c: ["<sup>", "<sub>", "<sup-script>", "<up>"], a: 0 },
+            { q: "Which HTML attribute specifies maximum characters allowed?", c: ["size", "max", "maxlength", "length"], a: 2 },
+            { q: "Which attribute deactivates an HTML input element?", c: ["readonly", "disabled", "hidden", "lock"], a: 1 },
+            { q: "Which tag embeds a standard client-side script?", c: ["<javascript>", "<script>", "<js>", "<code-block>"], a: 1 },
+            ];
+
+        function getStoredQuestions(){
+            const stored = localStorage.getItem('cyber_quiz_questions');
+            if(!stored) {
+                localStorage.setItem('cyber_quiz_questions', JSON.stringify(defaultQuestions));
+                return defaultQuestions;
+            }
+            return JSON.parse(stored);
+        }
+
+        function saveStoredQuestions(questionsArray) {
+            localStorage.setItem('cyber_quiz_questions', JSON.stringify(questionsArray));
+            console.log("updated",JSON.parse(localStorage('cyber_quiz_questions')));
+            updateDBCounter();
+            renderAdminQuestions();
+        }
+
+        function updateDBCounter(){
+            const count = getStoredQuestions().length;
+            const counterDiv = document.getElementById('db-counter');
+            if(counterDiv){
+                counterDiv.innerText = `Total Questions in Database: ${count} | System Stable`;
+            }
+        }
+
+        updateDBCounter();
+
+        let quizQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let arcadeScore = 0;
+        let username = "";
+        const TOTAL_QUESTIONS_TO_PLAY = 10;
+        let quizTimerInterval;
+        let quizTimeLeft = 10;
+
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const arcadeScreen = document.getElementById('arcade-screen');
+        const endScreen = document.getElementById('end-screen');
+        const adminScreen = document.getElementById('admin-screen');
+
+        const usernameInput = document.getElementById('username');
+        const startBtn = document.getElementById('start-btn');
+        const viewHighscoresBtn = document.getElementById('view-highscores-btn');
+        const openAdminBtn = document.getElementById('open-admin-btn');
+        const questionText = document.getElementById('question-text');
+        const choicesContainer = document.getElementById('choices-container');
+        const progressText = document.getElementById('progress');
+        const quizTimerText = document.getElementById('quiz-timer');
+        const scoreCountText = document.getElementById('score-count');
+        const progressBar = document.getElementById('progress-bar');
+        const nextBtn = document.getElementById('next-btn');
+        const finalResult = document.getElementById('final-result');
+        const highscoresList = document.getElementById('highscores-list');
+        const restartBtn = document.getElementById('restart-btn');
+        const clearScoresBtn = document.getElementById('clear-scores-btn');
+        const startArcadeBtn = document.getElementById('start-arcade-btn');
+
+        const backToStartBtn = document.getElementById('back-to-start-btn');
+        const saveQuestionBtn = document.getElementById('save-question-btn');
+        const resetDbBtn = document.getElementById('reset-db-btn');
+        const adminQuestionsList = document.getElementById('admin-questions-list');
+        const adminQText = document.getElementById('admin-q-text');
+        const adminC1 = document.getElementById('admin-c1');
+        const adminC2 = document.getElementById('admin-c2');
+        const adminC3 = document.getElementById('admin-c3');
+        const adminC4 = document.getElementById('admin-c4');
+        const adminQAnswer = document.getElementById('admin-q-answer');
+        const editIndexInput = document.getElementById('edit-index');
+
+        startBtn.addEventListener('click', () => {
+            username = usernameInput.value.trim();
+            if (username === "") { alert("Please enter your name!"); return; }
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            setupGame();
+        });
+
+        function setupGame() {
+            const dynamicDatabase = getStoredQuestions();
+            if(dynamicDatabase.length == 0) {
+                localStorage.setItem('cyber_quiz_questions', JSON.stringify(defaultQuestions));
+                setupGame();
+                return;
+            }
+            let playCount = dynamicDatabase.length < TOTAL_QUESTIONS_TO_PLAY ? dynamicDatabase.length : TOTAL_QUESTIONS_TO_PLAY;
+            quizQuestions = [...dynamicDatabase].sort(() => Math.random() - 0.5).slice(0, playCount);
+            currentQuestionIndex = 0;
+            score = 0;
+            scoreCountText.innerText = `Score: ${score}`;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            nextBtn.classList.add('hidden');
+            choicesContainer.innerHTML = '';
+            if(!quizQuestions[currentQuestionIndex]) return;
+
+            let currentQuestion = quizQuestions[currentQuestionIndex];
+            questionText.innerText = currentQuestion.q;
+            progressText.innerText = `Question: ${currentQuestionIndex + 1}/ ${quizQuestions.length}`;
+            progressBar.style.width = ((currentQuestionIndex + 1) / quizQuestions.length) * 100 + '%';
+
+            if(quizTimerInterval) clearInterval(quizTimerInterval);
+            quizTimeLeft = 10;
+            quizTimerText.innerText =` Time Left: ${quizTimeLeft}s`;
+            quizTimerInterval = setInterval(() => {
+                quizTimeLeft--;
+                if(quizTimeLeft <= 0){
+                    quizTimeLeft = 0;
+                    clearInterval(quizTimerInterval);
+                    handleTimeOut();
+                }
+                quizTimerText.innerText = `Time Left: ${quizTimeLeft}s`;
+            }, 1000);
+
+            currentQuestion.c.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.innerText = choice;
+                button.classList.add('choice-btn');
+                button.addEventListener('click', () => selectAnswer(index, button));
+                choicesContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedIndex, clickedButton) {
+            if(quizTimerInterval) clearInterval(quizTimerInterval);
+            let currentQuestion = quizQuestions[currentQuestionIndex];
+            const allButtons = choicesContainer.querySelectorAll('.choice-btn');
+            allButtons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === currentQuestion.a) {
+                clickedButton.classList.add('correct');
+                score += 10;
+                scoreCountText.innerText = `Score: ${score}`;
+            } else {
+                clickedButton.classList.add('wrong');
+                if(allButtons[currentQuestion.a]){
+                    allButtons[currentQuestion.a].classList.add('correct');
+                }
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        function handleTimeOut() {
+            let currentQuestion = quizQuestions[currentQuestionIndex];
+            const allButtons = choicesContainer.querySelectorAll('.choice-btn');
+            allButtons.forEach(btn => btn.disabled = true);
+            if(allButtons[currentQuestion.a]){
+                allButtons[currentQuestion.a].classList.add('correct');
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizQuestions.length) {
+                showQuestion();
+            } else {
+                if(quizTimerInterval) clearInterval(quizTimerInterval);
+                gameScreen.classList.add('hidden');
+                arcadeScreen.classList.remove('hidden');
+                initArcade();
+            }
+        });
+        
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let basket, fallingItems, arcadeInterval, animationFrameId, timeLeft;
+
+        function initArcade() {
+            basket = { x: 175, y: 270, width: 60, height: 15, speed: 20 };
+            fallingItems = [];
+            arcadeScore = 0;
+            timeLeft = 20;
+            document.getElementById('arcade-score').innerText =` Arcade Score: ${arcadeScore}`;
+            document.getElementById('arcade-timer').innerText = `Time: ${timeLeft}s`;
+            startArcadeBtn.classList.remove('hidden');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#64748b";
+            ctx.font = "16px sans-serif";
+            ctx.fillText("Click Start Button Below!", 110, 150);
+        }
+
+        startArcadeBtn.addEventListener('click', () => {
+            startArcadeBtn.classList.add('hidden');
+            window.addEventListener('keydown', moveBasket);
+            canvas.addEventListener('mousemove', moveBasketMouse);
+            canvas.addEventListener('touchmove', moveBasketTouch, { passive: true });
+
+            arcadeInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('arcade-timer').innerText = `Time: ${timeLeft}s`;
+                if (timeLeft <= 0) endArcadeGame();
+            }, 1000);
+
+            spawnItems();
+            updateArcadeFrame();
+        });
+
+        function moveBasket(e) {
+            if (e.key === 'ArrowLeft' && basket.x > 0) basket.x -= basket.speed;
+            if (e.key === 'ArrowRight' && basket.x < canvas.width - basket.width) basket.x += basket.speed;
+        }
+        function moveBasketMouse(e) {
+            const rect = canvas.getBoundingClientRect();
+            const rootX = e.clientX - rect.left;
+            if (rootX > 0 && rootX < canvas.width) basket.x = rootX - basket.width / 2;
+        }
+        function moveBasketTouch(e) {
+            const rect = canvas.getBoundingClientRect();
+            const rootX = e.touches[0].clientX - rect.left;
+            if (rootX > 0 && rootX < canvas.width) basket.x = rootX - basket.width / 2;
+        }
+
+        function spawnItems() {
+            const tags = [
+                { text: '<div>', valid: true }, { text: '<p>', valid: true }, { text: '<h1>', valid: true },
+                { text: 'text', valid: false }, { text: '{div}', valid: false }, { text: '<hack>', valid: false }
+            ];
+            if (timeLeft > 0) {
+                const randomTag = tags[Math.floor(Math.random() * tags.length)];
+                fallingItems.push({
+                    x: Math.random() * (canvas.width - 50) + 10,
+                    y: 0,
+                    text: randomTag.text,
+                    valid: randomTag.valid,
+                    speed: Math.random() * 2 + 2
+                });
+                setTimeout(spawnItems, 800);
+            }
+        }
+
+        function updateArcadeFrame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "red";
+            ctx.fillRect(basket.x, basket.y, basket.width, basket.height);
+
+            fallingItems.forEach((item, index) => {
+                item.y += item.speed;
+                ctx.fillStyle = item.valid ? "#00f2fe" : "#f35588";
+                ctx.font = "bold 14px monospace";
+                ctx.fillText(item.text, item.x, item.y);
+
+                if (item.y >= basket.y && item.y <= basket.y + basket.height && item.x >= basket.x - 10 && item.x <= basket.x + basket.width + 10) {
+                    fallingItems.splice(index, 1);
+                    if (item.valid) arcadeScore += 10; else arcadeScore -= 5;
+                    document.getElementById('arcade-score').innerText =` Arcade Score: ${arcadeScore}`;
+                }
+                if (item.y > canvas.height) fallingItems.splice(index, 1);
+            });
+
+            if (timeLeft > 0) {
+                animationFrameId = requestAnimationFrame(updateArcadeFrame);
+            }
+        }
+
+        function endArcadeGame() {
+            clearInterval(arcadeInterval);
+            cancelAnimationFrame(animationFrameId);
+            window.removeEventListener('keydown', moveBasket);
+            canvas.removeEventListener('mousemove', moveBasketMouse);
+            canvas.removeEventListener('touchmove', moveBasketTouch);
+
+            arcadeScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+
+            finalResult.innerHTML =` Quiz Complete!<br><b>Quiz Score:</b> ${score} pts | <b>Arcade Score:</b> ${arcadeScore} pts.`;
+            saveHighScore();
+            showHighScores();
+            }
+
+        function saveHighScore() {
+            const highScores = JSON.parse(localStorage.getItem('cyber_quiz_scores')) || [];
+            const newScore = { name: username, quiz: score, arcade: arcadeScore };
+            highScores.push(newScore);
+            highScores.sort((a, b) => (b.quiz + b.arcade) - (a.quiz + a.arcade));
+            highScores.splice(5);
+            localStorage.setItem('cyber_quiz_scores', JSON.stringify(highScores));
+        }
+
+        function showHighScores() {
+            const highScores = JSON.parse(localStorage.getItem('cyber_quiz_scores')) || [];
+            highscoresList.innerHTML = highScores.map((s, index) => {
+                return `<tr><td>#${index + 1}</td><td>${s.name}</td><td>${s.quiz}</td><td>${s.arcade}</td></tr>`;
+            }).join('');
+        }
+
+        restartBtn.addEventListener('click', () => {
+            endScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            usernameInput.value = '';
+            updateDBCounter();
+        });
+
+        viewHighscoresBtn.addEventListener('click', () => {
+            startScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            showHighScores();
+        });
+
+        clearScoresBtn.addEventListener('click', () => {
+            if (confirm("Format score mainframe data?")) {
+                localStorage.removeItem('cyber_quiz_scores');
+                showHighScores();
+            }
+        });
+        
+        openAdminBtn.addEventListener('click', () => {
+            startScreen.classList.add('hidden');
+            adminScreen.classList.remove('hidden');
+            clearAdminForm();
+            renderAdminQuestions();
+        });
+
+        backToStartBtn.addEventListener('click', () => {
+            adminScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        });
+
+        resetDbBtn.addEventListener('click', () => {
+            if(confirm("Are you sure you want to restore default questions? All custom changes will be lost!")) {
+                saveStoredQuestions(defaultQuestions);
+                clearAdminForm();
+                alert("Database reset successful!");
+            }
+        });
+
+        function clearAdminForm() {
+            adminQText.value = '';
+            adminC1.value = '';
+            adminC2.value = '';
+            adminC3.value = '';
+            adminC4.value = '';
+            adminQAnswer.value = '0';
+            editIndexInput.value = '-1';
+            saveQuestionBtn.innerText = "Save Question 💾";
+        }
+
+        function renderAdminQuestions() {
+            const questions = getStoredQuestions();
+            adminQuestionsList.innerHTML = '';
+            
+            questions.forEach((qItem, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.classList.add('admin-q-item');
+                
+                const infoDiv = document.createElement('div');
+                infoDiv.style.maxWidth = "75%";
+                infoDiv.style.color = "#ffffff";
+                infoDiv.innerText = `#${index + 1}: ${qItem.q}\n(Choices: ${qItem.c.length} | Ans Index: ${qItem.a})`;
+                
+                const btnDiv = document.createElement('div');
+                btnDiv.style.minWidth = "80px";
+                btnDiv.innerHTML = `
+                    <button class="btn-edit" onclick="editQuestion(${index})">✏️</button>
+                    <button class="btn-danger" onclick="deleteQuestion(${index})">🗑</button>
+                `;
+                
+                itemDiv.appendChild(infoDiv);
+                itemDiv.appendChild(btnDiv);
+                adminQuestionsList.appendChild(itemDiv);
+                });
+        }
+
+        saveQuestionBtn.addEventListener('click', () => {
+            const qText = adminQText.value.trim();
+            const c1 = adminC1.value.trim();
+            const c2 = adminC2.value.trim();
+            const c3 = adminC3.value.trim();
+            const c4 = adminC4.value.trim();
+            const correctAns = parseInt(adminQAnswer.value);
+            const editIndex = parseInt(editIndexInput.value);
+
+            if(!qText || !c1 || !c2) {
+                alert("Please fill up the question statement and at least Choice 1 & Choice 2!");
+                return;
+            }
+
+            let choices = [c1, c2];
+            if(c3) choices.push(c3);
+            if(c4) choices.push(c4);
+
+            if(correctAns >= choices.length) {
+                alert("The Correct Answer Index cannot exceed the total number of options provided!");
+                return;
+            }
+
+            let currentData = getStoredQuestions();
+
+            if(editIndex === -1) {
+               
+                currentData.push({ q: qText, c: choices, a: correctAns });
+                alert("New question added to LocalStorage!");
+            } else {
+              
+                currentData[editIndex] = { q: qText, c: choices, a: correctAns };
+                alert("Question updated successfully inside LocalStorage!");
+            }
+
+            saveStoredQuestions(currentData);
+            clearAdminForm();
+        });
+
+        window.editQuestion = function(index) {
+            const questions = getStoredQuestions();
+            const target = questions[index];
+            if(!target) return;
+
+            adminQText.value = target.q;
+            adminC1.value = target.c[0] || '';
+            adminC2.value = target.c[1] || '';
+            adminC3.value = target.c[2] || '';
+            adminC4.value = target.c[3] || '';
+            adminQAnswer.value = target.a.toString();
+            editIndexInput.value = index.toString();
+            
+            saveQuestionBtn.innerText = "Update Question ✏️";
+            adminScreen.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.deleteQuestion = function(index) {
+            if(confirm(`Are you sure you want to delete Question #${index + 1}?`)) {
+                let currentData = getStoredQuestions();
+                currentData.splice(index, 1);
+                saveStoredQuestions(currentData);
+                if(parseInt(editIndexInput.value) === index) {
+                    clearAdminForm();
+                }
+            }
+        };
+    </script>
+</body>
+</html>
